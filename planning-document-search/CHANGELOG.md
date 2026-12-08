@@ -30,6 +30,13 @@ editor understands the intent.
   portal's summary tab shows the `CHE/` prefix, and a simple search by the full prefixed
   reference resolves. _Why:_ the old example dropped the prefix, so a reference normaliser
   would have produced strings the portal does not use.
+- **The quirk now records the reset window and a slow pace that worked.** After an hour,
+  the other 28 files (about 480 MB) downloaded at about one file per 1 min 50 s with no
+  further 429. The workaround still defaults to handing over the browser link. It gives the
+  slow pace only for when the user asks automated retrieval to continue. _Why:_ the
+  measurement makes "stop" less than the whole story, because a user who wants the files
+  can have them without the site being pushed. But the 429 page explicitly names automated
+  traffic, so a slow resume is a user choice, not the recipe's default.
 - **The "search confirmed, documents untested" quirk is replaced** by a `documents` quirk:
   documents are on the portal tab (no external DMS), and rows reconcile with links. Non-PDF
   attachments use `/files/{hex}/` without `/pdf/`.
