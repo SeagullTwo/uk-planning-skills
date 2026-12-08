@@ -6,6 +6,41 @@ editor understands the intent.
 
 ## Unreleased
 
+### Changed — Chesterfield: `routine` → `fragile`, volume throttle recorded
+
+- **`difficulty` is now `fragile`, with a `volume-throttle-429` quirk.** A user-directed
+  retrieval of one 41-document major application, paced at 3 s, downloaded 13 files (about
+  140 MB) and then got HTTP 429. The 429 came as an HTML "unusual traffic" page saved under
+  the `.pdf` name. _Why:_ the old `routine` rating rested on one 64 KB download, and the
+  profile's own quirk said documents were untested. The recipe works as written. The
+  throttle is the limit, and it trips on volume, which a single-file test cannot show. The
+  schema's definition of `fragile` ("works intermittently (… rate limits)") fits. `status`
+  stays `tested-ok` because downloads verify. The new verification entry is `partial`
+  because that run did not finish.
+- **The quirk's workaround is a handover, not a retry strategy.** It says to stop on the
+  first 429 and hand over the documents-tab link, pointing to the portal's own bulk
+  download (25 documents per archive). _Why:_ the 429 page says outright that it detected
+  automated queries. The skill's rule is to back off and not escalate. A large EIA
+  application will not complete in one automated pass, so the honest guidance is the
+  browser route.
+- **The robots.txt record is corrected** from "disallows the search path" to `Disallow: /`
+  for all agents, with no Crawl-delay. _Why:_ the profile understated it. A reader deciding
+  whether to tell the user should see the real position.
+- **The reference format example is now `CHE/YY/NNNNN/TYPE`** (it was `26/00661/TPO`). The
+  portal's summary tab shows the `CHE/` prefix, and a simple search by the full prefixed
+  reference resolves. _Why:_ the old example dropped the prefix, so a reference normaliser
+  would have produced strings the portal does not use.
+- **The quirk now records the reset window and a slow pace that worked.** After an hour,
+  the other 28 files (about 480 MB) downloaded at about one file per 1 min 50 s with no
+  further 429. The workaround still defaults to handing over the browser link. It gives the
+  slow pace only for when the user asks automated retrieval to continue. _Why:_ the
+  measurement makes "stop" less than the whole story, because a user who wants the files
+  can have them without the site being pushed. But the 429 page explicitly names automated
+  traffic, so a slow resume is a user choice, not the recipe's default.
+- **The "search confirmed, documents untested" quirk is replaced** by a `documents` quirk:
+  documents are on the portal tab (no external DMS), and rows reconcile with links. Non-PDF
+  attachments use `/files/{hex}/` without `/pdf/`.
+
 ### Added — the coverage gap is closed: every GB council area now has an entry (#68)
 
 55 skeleton entries, one for each remaining council area with no row at all. **The gap is

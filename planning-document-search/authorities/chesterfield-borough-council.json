@@ -15,27 +15,34 @@
     "recipe": "C"
   },
   "reference_format": {
-    "example": "26/00661/TPO"
+    "example": "CHE/26/01111/OUT"
   },
   "retrieval": {
     "status": "tested-ok",
     "scriptable": true,
-    "difficulty": "routine",
-    "last_tested": "2026-09-16",
+    "difficulty": "fragile",
+    "last_tested": "2026-12-08",
     "quirks": [
       {
-        "id": "search-confirmed-documents-untested",
+        "id": "volume-throttle-429",
+        "kind": "rate-limit",
+        "summary": "Downloads are throttled by volume, not just request rate: at 3 s spacing, a run returned HTTP 429 after 13 files (about 140 MB) of a 41-document application, with an HTML 'Too Many Requests' page ('unusual traffic … automated queries … Please try again later'). The 429 page is saved under the requested .pdf filename.",
+        "detail": "Observed 2026-12-08 on a user-directed retrieval of one major outline application whose documents included several 10–55 MB PDFs (design and access statement, desk study, landscape plan). The session, search, summary/detail tabs and documents tab all worked; the throttle tripped mid-download. No Retry-After value was captured. After a one-hour wait, the remaining 28 files (about 480 MB, including 135 MB and 79 MB PDFs) downloaded in 50 minutes with no further 429, at about 1 min 50 s per file with a fresh session for each. So the throttle had reset within an hour, and that pace stayed under it.",
+        "silent": true,
+        "workaround": "Check the HTTP status and magic bytes of every file — the 429 body is ~1 KB of HTML under a .pdf name; write to a temp path and move into place only on 200 + valid magic. Stop on the first 429; do not retry in a loop. Default: hand the user the documents-tab link (the portal's bulk download takes up to 25 documents per archive). If the user asks for automated retrieval to continue, wait at least an hour, then resume at roughly one file every 90–120 s, and stop for good on any challenge or block page."
+      },
+      {
+        "id": "documents-tab-on-portal",
         "kind": "documents",
-        "summary": "The advanced search was exercised successfully in a national survey; document retrieval has NOT been tested at this authority.",
-        "detail": "Survey outcome 'ok' on 2026-08-30: the Idox advanced search returned results and the portal behaves as Recipe C expects. That survey was metadata-only and downloaded no documents, so the documents tab, any external DMS, and the file-GET gating are all unverified here. Treat status 'untested' as meaning exactly that.",
-        "silent": false,
-        "workaround": "Run the documents and download steps of Recipe C and record the result before relying on this authority."
+        "summary": "Documents are served from the portal's own documents tab (no external DMS). Row count reconciled with link count (41 = 41). Non-PDF attachments (e.g. a BNG statutory metric .xlsm) are served under /files/{hex}/ without the /pdf/ segment.",
+        "silent": false
       }
     ],
     "robots": {
       "allowed": false,
-      "checked": "2026-08-30",
-      "note": "robots.txt disallows the search path for our UA"
+      "crawl_delay_s": null,
+      "checked": "2026-12-08",
+      "note": "robots.txt is 'User-agent: * / Disallow: /' — the whole host, not only the search path. No Crawl-delay. A user-directed retrieval of a named application may proceed under the skill's rules; the user is told."
     },
     "endpoints": {
       "params": {
@@ -55,6 +62,18 @@
       "result": "tested-ok",
       "verified_download": true,
       "note": "End-to-end: advanced search over 1-31 July 2026 -> first result -> documents tab (2 file links) -> downloaded one file, 65536 bytes, magic bytes 255044462d312e37 = pdf."
+    },
+    {
+      "date": "2026-12-08",
+      "result": "partial",
+      "verified_download": true,
+      "note": "User-directed retrieval of one 41-document outline application at 3 s spacing: simple search by full reference -> keyVal -> summary/details/dates/contacts/constraints tabs -> documents tab (41 rows, 41 links). 13 files downloaded and verified (12 PDF with %%EOF trailer, 1 xlsm by PK magic), ~140 MB; the 14th returned HTTP 429. Recipe C works as written; the limit is the throttle."
+    },
+    {
+      "date": "2026-12-08",
+      "result": "tested-ok",
+      "verified_download": true,
+      "note": "Same application, resumed one hour after the 429: 28 remaining files at ~1 min 50 s per file (fresh session each, Referer = documents tab), all HTTP 200 with valid magic bytes, no 429. 41 of 41 retrieved in total, 622 MB."
     }
   ]
 }
